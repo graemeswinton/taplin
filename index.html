@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Tapper!</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,6 +18,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#d7dadd,#15171a);--panel:light-dark(#eceef0,#202327);--ink:light-dark(#121417,#eef0f2);--mute:light-dark(#5b6168,#9aa1a8);--line:light-dark(#b9bec4,#33373d);--red:#e8321e;--pad:light-dark(#1d2024,#0b0c0e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html,body,button,input{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 main{max-width:960px;margin:0 auto;padding:16px 16px 48px}
 button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -188,6 +190,8 @@ $('#hts').addEventListener('click',()=>{S.hits=!S.hits;save();ui()});
 $('#play').addEventListener('click',()=>running?stop():start(false));
 $('#clr').addEventListener('click',()=>{S.pat.fill(false);save();render()});
 
+['gesturestart','gesturechange','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+let lastEnd=0;document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastEnd<350&&e.target.tagName!=='INPUT')e.preventDefault();lastEnd=now},{passive:false});
 render();ui();requestAnimationFrame(frame);
 }
 </script>
