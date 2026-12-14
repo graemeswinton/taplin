@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tapper!</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tapper!">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#15171a">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="claude:search" content="A step-sequencer helper for programming acid bass patterns. Set a tempo, press play, tap the rhythm on a big pad and it snaps the hits to a 16 or 32 step grid, then loops them back as blips over a metronome. Silver and red, like a TB-303 style groovebox.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d7dadd,#15171a);--panel:light-dark(#eceef0,#202327);--ink:light-dark(#121417,#eef0f2);--mute:light-dark(#5b6168,#9aa1a8);--line:light-dark(#b9bec4,#33373d);--red:#e8321e;--pad:light-dark(#1d2024,#0b0c0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+main{max-width:960px;margin:0 auto;padding:16px 16px 48px}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+h1{font-size:clamp(22px,5vw,36px);line-height:1.05;margin:2px 0 10px;font-weight:800;letter-spacing:-.01em}
+.ctl{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.grp{display:flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
+.grp label{font-size:13px;color:var(--mute);padding:0 4px 0 6px}
+.grp button{min-width:42px;min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:600}
+.grp button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#bpm{width:52px;height:44px;font:600 19px Archivo,sans-serif;text-align:center;border:0;background:transparent;color:inherit;-moz-appearance:textfield}
+#bpm::-webkit-inner-spin-button,#bpm::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 50px 50px;gap:6px;margin-bottom:12px}
+.tr button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px;white-space:nowrap;display:flex;align-items:center;justify-content:center}
+.tr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tr .tog{color:var(--mute)}
+.tr .tog[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+</style>
+<h1>Tapper!</h1>
+<div class="ctl">
+ <div class="grp"><label for="bpm">BPM</label><button id="bd" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="40" max="240" value="124"><button id="bu" aria-label="Faster">+</button></div>
+ <div class="grp" role="group" aria-label="Number of steps"><label>Steps</label><button id="s16" aria-pressed="true">16</button><button id="s32" aria-pressed="false">32</button></div>
+</div>
+<div class="tr">
+ <button id="play">▶ Play</button><button id="clr">Clear</button>
+ <button class="tog" id="met" aria-pressed="true" aria-label="Metronome click" title="Metronome click"><svg viewBox="0 0 24 24"><path d="M12 11.4V9.1"/><path d="m12 17 6.59-6.59"/><path d="m15.05 5.7-.218-.691a3 3 0 0 0-5.663 0L4.418 19.695A1 1 0 0 0 5.37 21h13.253a1 1 0 0 0 .951-1.31L18.45 16.2"/><circle cx="20" cy="9" r="2"/></svg></button>
+ <button class="tog" id="hts" aria-pressed="true" aria-label="Bass blips" title="Bass blips"><svg viewBox="0 0 24 24"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></svg></button>
+</div>
+
+<style>
+#pad{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:min(21vh,170px);min-height:120px;margin-bottom:14px;border:0;border-radius:20px;background:var(--pad);color:#f2f3f4;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background .12s}
+#pad.f{background:var(--red);transition:none}
+#big{font-size:clamp(34px,9vw,60px);font-weight:800;line-height:1}
+#sub{font-size:14px;color:#b9bec4;padding:0 10px}
+#pad.f #sub{color:#fff}
+#beats{display:flex;gap:8px;margin-top:4px}
+#beats i{width:10px;height:10px;border-radius:50%;background:#3a3e44}
+#beats i.on{background:#f2f3f4}#beats i.on.a{background:var(--red)}
+</style>
+<button id="pad" aria-label="Tap pad"><span id="big">Tap</span><span id="sub">Press Play, then tap along</span><span id="beats"><i></i><i></i><i></i><i></i></span></button>
+
+<style>
+.bar{margin-bottom:10px}
+.bar h2{font-size:13px;font-weight:600;color:var(--mute);margin:0 0 4px}
+.g{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px}
+@media(max-width:640px){.g{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.c{aspect-ratio:1/1.05;min-height:42px;border:1px solid var(--line);border-radius:8px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 0;font-size:13px;font-weight:600;color:var(--mute)}
+.c::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--line)}
+.c.b{border-color:var(--mute)}
+.c.on{background:var(--red);border-color:var(--red);color:#fff}.c.on::after{background:#fff}
+.c.now{outline:3px solid var(--ink);outline-offset:1px}
+.out{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#txt{font-size:18px;font-weight:600}#txt span{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+#cp{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ink);background:transparent;font-weight:600}
+</style>
+<div id="grid"></div>
+<div class="out"><div id="txt"></div><button id="cp">Copy steps</button></div>
+
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+let S={bpm:124,steps:16,pat:Array(32).fill(false),lat:0,met:true,hits:true};
+try{const v=JSON.parse(localStorage.getItem('tb03tap')||'null');if(v)S={...S,...v}}catch(e){}
+if(!Array.isArray(S.pat)||S.pat.length!==32)S.pat=Array(32).fill(false);
+const save=()=>{try{localStorage.setItem('tb03tap',JSON.stringify(S))}catch(e){}};
+let ctx=null,timer=null,running=false,next=0,n=0,pre=0,origin=0,queue=[],cur=-1,phase='idle',cells=[];
+const sd=()=>60/S.bpm/4;
+const outLat=()=>ctx?(ctx.outputLatency||ctx.baseLatency||0):0;
+
+function ac(){
+ if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
+ if(ctx.state!=='running')ctx.resume();return ctx}
+function click(t,acc){
+ const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=acc?1800:1050;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(acc?0.7:0.35,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+ o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+0.06)}
+function hit(t){
+ const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=110;
+ f.type='lowpass';f.Q.value=14;f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(220,t+0.16);
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.55,t+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t+0.17);
+ o.connect(f).connect(g).connect(ctx.destination);o.start(t);o.stop(t+0.19)}
+
+function tick(){
+ const d=sd();
+ while(next<ctx.currentTime+0.12){
+  const k=n-pre;
+  if(k<0){if(n%4===0)click(next,n===0);queue.push({t:next,s:-1,ph:'count',beat:n>>2})}
+  else{const p=k%S.steps;
+   if(S.met&&p%4===0)click(next,p%16===0);
+   if(S.hits&&S.pat[p])hit(next);
+   queue.push({t:next,s:p,ph:pre&&k<S.steps?'rec':'play',beat:(p%16)>>2})}
+  next+=d;n++}}
+function start(rec){
+ ac();stop();if(rec){S.pat.fill(false);save();render()}
+ pre=rec?16:0;n=0;next=ctx.currentTime+0.1;origin=next+pre*sd();queue=[];running=true;
+ tick();timer=setInterval(tick,20);ui()}
+function stop(){clearInterval(timer);timer=null;running=false;queue=[];cur=-1;phase='idle';mark();ui()}
+
+function frame(){
+ if(running&&ctx){const now=ctx.currentTime-outLat();let it=null;
+  while(queue.length&&queue[0].t<=now)it=queue.shift();
+  if(it){phase=it.ph;cur=it.s;mark();showPad(it)}}
+ requestAnimationFrame(frame)}
+const big=$('#big'),sub=$('#sub'),dots=[...document.querySelectorAll('#beats i')];
+function showPad(it){
+ dots.forEach((d,i)=>{d.className=i===it.beat?'on'+(i===0?' a':''):''});
+ if(it.ph==='count'){big.textContent=4-it.beat;sub.textContent='Count-in… get ready'}
+ else if(it.ph==='rec'){big.textContent='Tap!';sub.textContent='Recording '+(S.steps>16?'bar '+((it.s>>4)+1)+' of 2':'one bar')}
+ else{big.textContent=it.s+1;sub.textContent='Looping — tap to add hits'}
+}
+function idlePad(){big.textContent='Tap';sub.textContent=S.pat.some((v,i)=>v&&i<S.steps)?'Press Play to hear it. Clear to start again':'Press Play, then tap along';dots.forEach(d=>d.className='')}
+
+const pad=$('#pad');
+function tap(e){
+ if(e)e.preventDefault();
+ pad.classList.add('f');setTimeout(()=>pad.classList.remove('f'),70);
+ ac();if(S.hits)hit(ctx.currentTime);
+ if(!running)return;
+ const ago=e&&e.timeStamp?Math.max(0,Math.min(0.1,(performance.now()-e.timeStamp)/1000)):0;
+ const t=ctx.currentTime-ago-outLat(),d=sd();
+ if(t<origin-d/2)return;
+ let i=Math.round((t-origin)/d);i=((i%S.steps)+S.steps)%S.steps;
+ if(!S.pat[i]){S.pat[i]=true;save();render()}}
+pad.addEventListener('pointerdown',tap);
+pad.addEventListener('click',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();if(!e.repeat)tap(e)}});
+
+function render(){
+ const g=$('#grid'),bars=S.steps/16;let h='';
+ for(let b=0;b<bars;b++){
+  h+='<div class="bar">'+(bars>1?'<h2>Bar '+(b+1)+'</h2>':'')+'<div class="g">';
+  for(let j=0;j<16;j++){const i=b*16+j;h+='<button class="c'+(j%4===0?' b':'')+(S.pat[i]?' on':'')+'" data-i="'+i+'" aria-pressed="'+S.pat[i]+'" aria-label="Step '+(j+1)+'">'+(j+1)+'</button>'}
+  h+='</div></div>'}
+ g.innerHTML=h;cells=[...g.querySelectorAll('.c')];mark();readout();if(!running)idlePad()}
+function mark(){cells.forEach((c,i)=>c.classList.toggle('now',i===cur))}
+function lines(){const r=[];for(let b=0;b<S.steps/16;b++){const on=[];for(let j=0;j<16;j++)if(S.pat[b*16+j])on.push(j+1);r.push(on)}return r}
+function readout(){
+ const L=lines(),t=$('#txt');
+ t.innerHTML=L.map((on,b)=>(L.length>1?'Bar '+(b+1)+': ':'Steps: ')+(on.length?on.join(', '):'none')).join('<br>')+'<span>'+L.flat().length+' hits on '+S.steps+' steps</span>'}
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.c');if(!c)return;const i=+c.dataset.i;S.pat[i]=!S.pat[i];save();render()});
+$('#cp').addEventListener('click',async()=>{
+ const L=lines(),s=L.map((on,b)=>(L.length>1?'Bar '+(b+1)+': ':'')+(on.join(', ')||'none')).join('\n');
+ try{await navigator.clipboard.writeText(s);$('#cp').textContent='Copied'}catch(e){$('#cp').textContent='Copy blocked'}
+ setTimeout(()=>$('#cp').textContent='Copy steps',1500)});
+
+function ui(){
+ $('#play').textContent=running?'■ Stop':'▶ Play';
+ $('#s16').setAttribute('aria-pressed',S.steps===16);$('#s32').setAttribute('aria-pressed',S.steps===32);
+ $('#met').setAttribute('aria-pressed',S.met);$('#hts').setAttribute('aria-pressed',S.hits);
+ $('#bpm').value=S.bpm;
+ if(!running)idlePad()}
+function setBpm(v){v=Math.max(40,Math.min(240,Math.round(+v||124)));if(v===S.bpm){ui();return}S.bpm=v;save();if(running)start(false);else ui()}
+$('#bd').addEventListener('click',()=>setBpm(S.bpm-1));
+$('#bu').addEventListener('click',()=>setBpm(S.bpm+1));
+$('#bpm').addEventListener('change',e=>setBpm(e.target.value));
+function setSteps(v){if(v===S.steps)return;stop();S.steps=v;save();render();ui()}
+$('#s16').addEventListener('click',()=>setSteps(16));
+$('#s32').addEventListener('click',()=>setSteps(32));
+$('#met').addEventListener('click',()=>{S.met=!S.met;save();ui()});
+$('#hts').addEventListener('click',()=>{S.hits=!S.hits;save();ui()});
+$('#play').addEventListener('click',()=>running?stop():start(false));
+$('#clr').addEventListener('click',()=>{S.pat.fill(false);save();render()});
+
+render();ui();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
