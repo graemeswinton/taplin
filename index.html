@@ -191,7 +191,6 @@ $('#play').addEventListener('click',()=>running?stop():start(false));
 $('#clr').addEventListener('click',()=>{S.pat.fill(false);save();render()});
 
 ['gesturestart','gesturechange','dblclick'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-let lastEnd=0;document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastEnd<350&&e.target.tagName!=='INPUT')e.preventDefault();lastEnd=now},{passive:false});
 render();ui();requestAnimationFrame(frame);
 }
 </script>
