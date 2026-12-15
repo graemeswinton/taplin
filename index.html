@@ -30,28 +30,27 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focu
 <main>
 <style>
 h1{font-size:clamp(22px,5vw,36px);line-height:1.05;margin:2px 0 10px;font-weight:800;letter-spacing:-.01em}
-.ctl{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px 48px 48px;gap:6px;margin-bottom:12px}
 .grp{display:flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:3px}
-.grp label{font-size:13px;color:var(--mute);padding:0 4px 0 6px}
-.grp button{min-width:42px;min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:600}
+.g2{grid-column:1/3}.g3{grid-column:3/6}
+.grp label{font-size:13px;color:var(--mute);padding:0 2px 0 6px}
+.grp button{flex:1 1 0;min-width:36px;min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:600}
 .grp button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#bpm{width:52px;height:44px;font:600 19px Archivo,sans-serif;text-align:center;border:0;background:transparent;color:inherit;-moz-appearance:textfield}
+#bpm{flex:1 1 0;width:44px;height:44px;font:600 19px Archivo,sans-serif;text-align:center;border:0;background:transparent;color:inherit;-moz-appearance:textfield}
 #bpm::-webkit-inner-spin-button,#bpm::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 50px 50px;gap:6px;margin-bottom:12px}
-.tr button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px;white-space:nowrap;display:flex;align-items:center;justify-content:center}
-.tr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tr .tog{color:var(--mute)}
-.tr .tog[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.top>button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:15px;white-space:nowrap;display:flex;align-items:center;justify-content:center;padding:0}
+.top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top .tog{color:var(--mute)}
+.top .tog[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 </style>
 <h1>Tapper!</h1>
-<div class="ctl">
- <div class="grp"><label for="bpm">BPM</label><button id="bd" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="40" max="240" value="124"><button id="bu" aria-label="Faster">+</button></div>
- <div class="grp" role="group" aria-label="Number of steps"><label>Steps</label><button id="s16" aria-pressed="true">16</button><button id="s32" aria-pressed="false">32</button></div>
-</div>
-<div class="tr">
+<div class="top">
+ <div class="grp g2"><label for="bpm">BPM</label><button id="bd" aria-label="Slower">−</button><input id="bpm" type="number" inputmode="numeric" min="40" max="240" value="124"><button id="bu" aria-label="Faster">+</button></div>
+ <div class="grp g3" role="group" aria-label="Number of steps"><label>Steps</label><button id="s16" aria-pressed="true">16</button><button id="s32" aria-pressed="false">32</button></div>
  <button id="play">▶ Play</button><button id="clr">Clear</button>
  <button class="tog" id="met" aria-pressed="true" aria-label="Metronome click" title="Metronome click"><svg viewBox="0 0 24 24"><path d="M12 11.4V9.1"/><path d="m12 17 6.59-6.59"/><path d="m15.05 5.7-.218-.691a3 3 0 0 0-5.663 0L4.418 19.695A1 1 0 0 0 5.37 21h13.253a1 1 0 0 0 .951-1.31L18.45 16.2"/><circle cx="20" cy="9" r="2"/></svg></button>
  <button class="tog" id="hts" aria-pressed="true" aria-label="Bass blips" title="Bass blips"><svg viewBox="0 0 24 24"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"/></svg></button>
+ <button class="tog" id="kck" aria-pressed="false" aria-label="Kick drum" title="Kick drum"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/></svg></button>
 </div>
 
 <style>
@@ -88,7 +87,7 @@ h1{font-size:clamp(22px,5vw,36px);line-height:1.05;margin:2px 0 10px;font-weight
 <script>
 {
 const $=s=>document.querySelector(s);
-let S={bpm:124,steps:16,pat:Array(32).fill(false),lat:0,met:true,hits:true};
+let S={bpm:124,steps:16,pat:Array(32).fill(false),lat:0,met:true,hits:true,kick:false};
 try{const v=JSON.parse(localStorage.getItem('tb03tap')||'null');if(v)S={...S,...v}}catch(e){}
 if(!Array.isArray(S.pat)||S.pat.length!==32)S.pat=Array(32).fill(false);
 const save=()=>{try{localStorage.setItem('tb03tap',JSON.stringify(S))}catch(e){}};
@@ -109,12 +108,23 @@ function hit(t){
  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.55,t+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t+0.17);
  o.connect(f).connect(g).connect(ctx.destination);o.start(t);o.stop(t+0.19)}
 
+let nb=null;
+function kick(t){
+ const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';
+ o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(52,t+0.07);o.frequency.exponentialRampToValueAtTime(44,t+0.3);
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.95,t+0.002);g.gain.exponentialRampToValueAtTime(0.0001,t+0.38);
+ o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+0.4);
+ if(!nb){nb=ctx.createBuffer(1,ctx.sampleRate*0.02,ctx.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const n=ctx.createBufferSource(),f=ctx.createBiquadFilter(),ng=ctx.createGain();n.buffer=nb;f.type='bandpass';f.frequency.value=3200;f.Q.value=0.8;
+ ng.gain.setValueAtTime(0.5,t);ng.gain.exponentialRampToValueAtTime(0.0001,t+0.012);
+ n.connect(f).connect(ng).connect(ctx.destination);n.start(t);n.stop(t+0.02)}
 function tick(){
  const d=sd();
  while(next<ctx.currentTime+0.12){
   const k=n-pre;
   if(k<0){if(n%4===0)click(next,n===0);queue.push({t:next,s:-1,ph:'count',beat:n>>2})}
   else{const p=k%S.steps;
+   if(S.kick&&p%4===0)kick(next);
    if(S.met&&p%4===0)click(next,p%16===0);
    if(S.hits&&S.pat[p])hit(next);
    queue.push({t:next,s:p,ph:pre&&k<S.steps?'rec':'play',beat:(p%16)>>2})}
@@ -175,7 +185,7 @@ $('#cp').addEventListener('click',async()=>{
 function ui(){
  $('#play').textContent=running?'■ Stop':'▶ Play';
  $('#s16').setAttribute('aria-pressed',S.steps===16);$('#s32').setAttribute('aria-pressed',S.steps===32);
- $('#met').setAttribute('aria-pressed',S.met);$('#hts').setAttribute('aria-pressed',S.hits);
+ $('#met').setAttribute('aria-pressed',S.met);$('#hts').setAttribute('aria-pressed',S.hits);$('#kck').setAttribute('aria-pressed',S.kick);
  $('#bpm').value=S.bpm;
  if(!running)idlePad()}
 function setBpm(v){v=Math.max(40,Math.min(240,Math.round(+v||124)));if(v===S.bpm){ui();return}S.bpm=v;save();if(running)start(false);else ui()}
@@ -186,6 +196,7 @@ function setSteps(v){if(v===S.steps)return;stop();S.steps=v;save();render();ui()
 $('#s16').addEventListener('click',()=>setSteps(16));
 $('#s32').addEventListener('click',()=>setSteps(32));
 $('#met').addEventListener('click',()=>{S.met=!S.met;save();ui()});
+$('#kck').addEventListener('click',()=>{S.kick=!S.kick;save();ui()});
 $('#hts').addEventListener('click',()=>{S.hits=!S.hits;save();ui()});
 $('#play').addEventListener('click',()=>running?stop():start(false));
 $('#clr').addEventListener('click',()=>{S.pat.fill(false);save();render()});
