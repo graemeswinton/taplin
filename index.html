@@ -21,7 +21,7 @@
 html,body,button,input{touch-action:manipulation;-webkit-text-size-adjust:100%}
 button{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-main{max-width:960px;margin:0 auto;padding:16px 16px 48px}
+main{max-width:707px;margin:0 auto;padding:16px 16px 48px}
 button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -64,7 +64,7 @@ h1{margin:4px 0 12px;font-size:56px;line-height:.78;padding-top:.06em;font-weigh
 #beats i{width:10px;height:10px;border-radius:50%;background:#3a3e44}
 #beats i.on{background:#f2f3f4}#beats i.on.a{background:var(--red)}
 </style>
-<button id="pad" aria-label="Tap pad"><span id="big">Tap</span><span id="sub">Press Play, then tap along</span><span id="beats"><i></i><i></i><i></i><i></i></span></button>
+<button id="pad" aria-label="Tap pad"><span id="big">TAP</span><span id="sub">Press Play, then tap along</span><span id="beats"><i></i><i></i><i></i><i></i></span></button>
 
 <style>
 .bar{margin-bottom:10px}
@@ -145,10 +145,10 @@ const big=$('#big'),sub=$('#sub'),dots=[...document.querySelectorAll('#beats i')
 function showPad(it){
  dots.forEach((d,i)=>{d.className=i===it.beat?'on'+(i===0?' a':''):''});
  if(it.ph==='count'){big.textContent=4-it.beat;sub.textContent='Count-in… get ready'}
- else if(it.ph==='rec'){big.textContent='Tap!';sub.textContent='Recording '+(S.steps>16?'bar '+((it.s>>4)+1)+' of 2':'one bar')}
+ else if(it.ph==='rec'){big.textContent='TAP!';sub.textContent='Recording '+(S.steps>16?'bar '+((it.s>>4)+1)+' of 2':'one bar')}
  else{big.textContent=it.s+1;sub.textContent='Looping — tap to add hits'}
 }
-function idlePad(){big.textContent='Tap';sub.textContent=S.pat.some((v,i)=>v&&i<S.steps)?'Press Play to hear it. Clear to start again':'Press Play, then tap along';dots.forEach(d=>d.className='')}
+function idlePad(){big.textContent='TAP';sub.textContent=S.pat.some((v,i)=>v&&i<S.steps)?'Press Play to hear it. Clear to start again':'Press Play, then tap along';dots.forEach(d=>d.className='')}
 
 const pad=$('#pad');
 function tap(e){
